@@ -2,7 +2,8 @@ package dev.slne.surf.spawn.command
 
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.api.core.messages.adventure.getPointer
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.api.core.messages.joinToComponent
+import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.spawn.command.argument.spawnArgument
 import dev.slne.surf.spawn.config.SingleSpawnConfig
 import dev.slne.surf.spawn.permission.PermissionRegistry
@@ -22,12 +23,7 @@ fun surfSpawnCommand() = commandTree("surfSpawn") {
 
                 spawnService.addSpawn(spawnName, player.location)
 
-                player.sendText {
-                    appendSuccessPrefix()
-                    success("Der Spawn ")
-                    variableValue(spawnName)
-                    success(" wurde gespeichert.")
-                }
+                SurfCoreApi.sendTranslated(player, "spawnsystem.set.saved", "spawn" to spawnName)
             }
         }
     }
@@ -37,10 +33,7 @@ fun surfSpawnCommand() = commandTree("surfSpawn") {
             spawnConfigManager.reload()
             spawnService.reloadSpawns()
 
-            executor.sendText {
-                appendSuccessPrefix()
-                success("Die Spawns wurden neu geladen.")
-            }
+            SurfCoreApi.sendTranslated(executor, "spawnsystem.reload.reloaded")
         }
     }
 
@@ -51,12 +44,7 @@ fun surfSpawnCommand() = commandTree("surfSpawn") {
 
                 spawnService.deleteSpawn(spawn.spawnName)
 
-                executor.sendText {
-                    appendSuccessPrefix()
-                    success("Der Spawn ")
-                    variableValue(spawn.spawnName)
-                    success(" wurde gelöscht.")
-                }
+                SurfCoreApi.sendTranslated(executor, "spawnsystem.delete.deleted", "spawn" to spawn.spawnName)
             }
         }
     }
@@ -66,40 +54,28 @@ fun surfSpawnCommand() = commandTree("surfSpawn") {
             val spawns = spawnService.getSpawns()
 
             if (spawns.isEmpty()) {
-                executor.sendText {
-                    appendErrorPrefix()
-                    error("Es sind keine Spawns gespeichert.")
-                }
+                SurfCoreApi.sendTranslated(executor, "spawnsystem.list.empty")
                 return@anyExecutor
             }
 
-            executor.sendText {
-                appendInfoPrefix()
-                info("Es sind ")
-                variableValue(spawns.size)
-                info(" Spawns gespeichert: ")
+            val entries = spawns.joinToComponent { spawn ->
+                SurfCoreApi.translate(executor, "spawnsystem.list.entry", "spawn" to spawn.spawnName)
+                    .clickEvent(ClickEvent.callback {
+                        val player = Bukkit.getPlayer(it.getPointer(Identity.UUID) ?: return@callback)
+                            ?: return@callback
 
-                spawns.forEachIndexed { index, spawn ->
-                    append {
-                        variableValue(spawn.spawnName)
-                        clickEvent(ClickEvent.callback {
-                            Bukkit.getPlayer(it.getPointer(Identity.UUID) ?: return@callback)
-                                ?.teleportAsync(spawn.location)?.thenRun {
-                                    it.sendText {
-                                        appendSuccessPrefix()
-                                        success("Du wurdest zum Spawn ")
-                                        variableValue(spawn.spawnName)
-                                        success(" teleportiert.")
-                                    }
-                                }
-                        })
-
-                        if (index < spawns.size - 1) {
-                            spacer(", ")
+                        player.teleportAsync(spawn.location).thenRun {
+                            SurfCoreApi.sendTranslated(player, "spawnsystem.spawn.teleported", "spawn" to spawn.spawnName)
                         }
-                    }
-                }
+                    })
             }
+
+            SurfCoreApi.sendTranslated(
+                executor,
+                "spawnsystem.list.header",
+                "count" to spawns.size,
+                "spawns" to entries
+            )
         }
     }
 }

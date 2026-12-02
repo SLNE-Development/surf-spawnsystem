@@ -1,0 +1,14 @@
+# /spawn
+spawnsystem.spawn.teleported-nearest: '<success-prefix/><success>You were teleported to the nearest spawn.</success>'
+spawnsystem.spawn.teleported: '<success-prefix/><success>You were teleported to the spawn </success><var>{spawn}</var><success>.</success>'
+
+# spawn argument
+spawnsystem.argument.not-found: '<error-prefix/><error>That spawn was not found.</error>'
+
+# /surfSpawn
+spawnsystem.set.saved: '<success-prefix/><success>The spawn </success><var>{spawn}</var><success> has been saved.</success>'
+spawnsystem.reload.reloaded: '<success-prefix/><success>The spawns have been reloaded.</success>'
+spawnsystem.delete.deleted: '<success-prefix/><success>The spawn </success><var>{spawn}</var><success> has been deleted.</success>'
+spawnsystem.list.empty: '<error-prefix/><error>No spawns are saved.</error>'
+spawnsystem.list.header: '<info-prefix/><info>{count, plural, one {<var>#</var> spawn is saved: } other {<var>#</var> spawns are saved: }}</info>{spawns}'
+spawnsystem.list.entry: '<var>{spawn}</var>'
