@@ -3,7 +3,7 @@ package dev.slne.surf.spawn.command
 import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.playerExecutor
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.spawn.command.argument.spawnArgument
 import dev.slne.surf.spawn.config.SingleSpawnConfig
 import dev.slne.surf.spawn.permission.PermissionRegistry
@@ -14,10 +14,7 @@ fun spawnCommand() = commandTree("spawn") {
 
     playerExecutor { player, _ ->
         player.teleportAsync(spawnService.getNearestSpawnLocation(player.location)).thenRun {
-            player.sendText {
-                appendSuccessPrefix()
-                success("Du wurdest zum nächsten Spawn teleportiert.")
-            }
+            SurfCoreApi.sendTranslated(player, "spawnsystem.spawn.teleported-nearest")
         }
     }
 
@@ -27,12 +24,7 @@ fun spawnCommand() = commandTree("spawn") {
             val spawn: SingleSpawnConfig by args
 
             player.teleportAsync(spawn.location).thenRun {
-                player.sendText {
-                    appendSuccessPrefix()
-                    success("Du wurdest zum Spawn ")
-                    variableValue(spawn.spawnName)
-                    success(" teleportiert.")
-                }
+                SurfCoreApi.sendTranslated(player, "spawnsystem.spawn.teleported", "spawn" to spawn.spawnName)
             }
         }
     }

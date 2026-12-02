@@ -6,17 +6,15 @@ import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CustomArgument
 import dev.jorel.commandapi.arguments.StringArgument
-import dev.slne.surf.api.core.messages.adventure.buildText
+import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.spawn.config.SingleSpawnConfig
 import dev.slne.surf.spawn.service.spawnService
 
 class SpawnArgument(nodeName: String) :
     CustomArgument<SingleSpawnConfig, String>(StringArgument(nodeName), { info ->
         spawnService.getSpawn(info.input) ?: throw CustomArgumentException.fromAdventureComponent(
-            buildText {
-                appendErrorPrefix()
-                error("Der Spawn wurde nicht gefunden.")
-            })
+            SurfCoreApi.translate(info.sender, "spawnsystem.argument.not-found")
+        )
     }) {
     init {
         this.replaceSuggestions(
